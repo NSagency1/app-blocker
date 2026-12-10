@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <meta name="apple-mobile-web-app-title" content="חוסם">
+  <title>חוסם אפליקציות</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>🛡️ חוסם אפליקציות</h1>
+  <p class="muted">כל פעם שתפתח אפליקציה חסומה, יופיע מסך שעוצר אותך לרגע.</p>
+
+  <h2>היום</h2>
+  <div class="stats">
+    <div class="card stat"><b id="sAttempt">0</b><span>ניסיונות</span></div>
+    <div class="card stat"><b id="sResisted">0</b><span>ויתרתי</span></div>
+    <div class="card stat"><b id="sOpened">0</b><span>פתחתי בכל זאת</span></div>
+  </div>
+  <p class="muted small" id="weekLine"></p>
+
+  <h2>אפליקציות</h2>
+  <p class="muted small">לחץ "העתק" כדי להעתיק את המזהה שצריך לשים בקיצור הדרך.</p>
+  <div id="apps"></div>
+
+  <details class="card">
+    <summary>➕ הוספת אפליקציה</summary>
+    <label>שם</label><input id="newName" placeholder="למשל Netflix">
+    <label>מזהה (אנגלית, בלי רווחים)</label><input id="newId" dir="ltr" placeholder="netflix">
+    <label>סכמת פתיחה (URL scheme)</label><input id="newScheme" dir="ltr" placeholder="nflx://">
+    <label>אימוג׳י</label><input id="newEmoji" placeholder="🎬">
+    <button class="block" id="addApp">הוסף</button>
+  </details>
+
+  <h2>הגדרות</h2>
+  <div class="card">
+    <label>כמה שניות לחכות במסך החסימה</label>
+    <input id="waitSeconds" type="number" min="0" max="120" inputmode="numeric">
+    <label>לכמה דקות לפתוח כשבוחרים "בכל זאת לפתוח"</label>
+    <input id="unlockMinutes" type="number" min="1" max="240" inputmode="numeric">
+    <label>שם קיצור הדרך לפתיחה (חייב להיות זהה לשם בקיצורים)</label>
+    <input id="shortcutName">
+    <button class="block" id="saveSettings">שמור</button>
+  </div>
+
+  <h2>📲 התקנה – פעם אחת</h2>
+  <div class="card">
+    <details>
+      <summary>שלב 1: להוסיף את הדף למסך הבית</summary>
+      <ol>
+        <li>פתח את הדף הזה ב-<b>Safari</b>.</li>
+        <li>לחץ על כפתור השיתוף ⬆️ ← <b>הוסף למסך הבית</b>.</li>
+      </ol>
+      <p class="muted small">הדף נפתח ב-Safari כדי שהסטטיסטיקה של מסך החסימה ושל הדשבורד תהיה משותפת.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>שלב 2: קיצור דרך "שער" (בודק אם מותר עכשיו)</summary>
+      <p class="small">באפליקציית <b>קיצורים</b> ← <b>+</b> ← קרא לו <code>שער</code>, והוסף את הפעולות לפי הסדר:</p>
+      <ol class="small">
+        <li><b>קבלת קובץ מתיקיה</b> (Get File from Folder): תיקיה = <code>Shortcuts</code>, שם קובץ = <code>blocker-</code> + <i>קלט קיצור הדרך</i>, <b>בטל</b> את "הצג שגיאה אם לא נמצא".</li>
+        <li><b>אם</b> (If) ← <i>קובץ</i> ← <b>קיים</b> (has any value):
+          <ul>
+            <li><b>קבל תאריכים מ</b> (Get Dates from) ← <i>קובץ</i>.</li>
+            <li><b>אם</b> ← <i>תאריך נוכחי</i> ← <b>לפני</b> ← <i>תאריכים</i> ← <b>עצור קיצור דרך</b> (Stop This Shortcut).</li>
+          </ul>
+        </li>
+        <li><b>פתח כתובות URL</b>: <code id="gateUrl"></code><i>קלט קיצור הדרך</i></li>
+      </ol>
+      <p class="muted small">בהגדרות הקיצור (ⓘ) סמן שהוא מקבל <b>טקסט</b> כקלט.</p>
+      <button class="small ghost" data-copy-el="gateUrl">העתק כתובת</button>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>שלב 3: קיצור דרך "<span class="scName"></span>" (פתיחה זמנית)</summary>
+      <p class="small">קיצור דרך חדש בשם <code class="scName"></code>, שמקבל <b>טקסט</b>:</p>
+      <ol class="small">
+        <li><b>פצל טקסט</b> (Split Text) ← <i>קלט קיצור הדרך</i> ← לפי <b>מותאם אישית</b>: <code>|</code></li>
+        <li><b>קבל פריט מרשימה</b> ← <b>פריט באינדקס</b> 1 ← שנה שם המשתנה ל-<code>id</code> (הגדר משתנה).</li>
+        <li><b>קבל פריט מרשימה</b> ← אינדקס 2 ← הגדר משתנה <code>scheme</code>.</li>
+        <li><b>קבל פריט מרשימה</b> ← אינדקס 3 ← הגדר משתנה <code>minutes</code>.</li>
+        <li><b>התאם תאריך</b> (Adjust Date) ← <b>הוסף</b> <i>minutes</i> <b>דקות</b> ל-<i>תאריך נוכחי</i>.</li>
+        <li><b>שמור קובץ</b> ← <i>התאריך המותאם</i> ← תיקיה <code>Shortcuts</code>, תת-נתיב <code>blocker-</code><i>id</i>, <b>החלף אם קיים</b> = מופעל, <b>בטל</b> "שאל היכן לשמור".</li>
+        <li><b>פתח כתובות URL</b> ← <i>scheme</i>.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>שלב 4: אוטומציה לכל אפליקציה</summary>
+      <ol class="small">
+        <li>קיצורים ← <b>אוטומציה</b> ← <b>+</b> ← <b>אפליקציה</b>.</li>
+        <li>בחר את האפליקציות לחסום (למשל Instagram), סמן <b>נפתחת</b>, ובחר <b>הפעל מיד</b>.</li>
+        <li>פעולה: <b>הפעל קיצור דרך</b> ← <code>שער</code>, וכקלט כתוב את המזהה של האפליקציה (למשל <code>instagram</code>) מהרשימה למעלה.</li>
+      </ol>
+      <p class="muted small">צריך אוטומציה נפרדת לכל אפליקציה, כי לכל אחת מזהה אחר.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <p class="small"><b>בדיקה:</b> אפשר לפתוח את מסך החסימה ידנית כדי לראות איך הוא נראה:</p>
+    <a class="btn ghost block" href="block.html?app=instagram">נסה את מסך החסימה</a>
+  </div>
+
+  <p class="muted small" style="margin-top:32px">הכל נשמר רק בטלפון שלך. <a href="#" id="resetStats" style="color:var(--muted)">איפוס סטטיסטיקה</a></p>
+</main>
+<div class="toast" id="toast">הועתק ✓</div>
+
+<script src="common.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function toast(msg) {
+    $('toast').textContent = msg;
+    $('toast').classList.add('show');
+    setTimeout(() => $('toast').classList.remove('show'), 1400);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('הועתק ✓'); }
+    catch { prompt('העתק:', text); }
+  }
+
+  function renderStats() {
+    const t = stats();
+    $('sAttempt').textContent = t.attempt;
+    $('sResisted').textContent = t.resisted;
+    $('sOpened').textContent = t.opened;
+    const w = stats({ since: Date.now() - 7 * 864e5 });
+    $('weekLine').textContent = `ב-7 הימים האחרונים: ${w.attempt} ניסיונות, ויתרת ${w.resisted} פעמים.`;
+  }
+
+  function renderApps() {
+    const apps = getApps();
+    $('apps').innerHTML = '';
+    apps.forEach((a, i) => {
+      const s = stats({ app: a.id });
+      const el = document.createElement('div');
+      el.className = 'card row';
+      el.innerHTML = `
+        <div class="emoji"></div>
+        <div class="grow"><b class="n"></b><div class="muted small">מזהה: <code class="i"></code> · היום: ${s.attempt}</div></div>
+        <button class="small ghost c">העתק</button>
+        <button class="small ghost d" aria-label="מחק">🗑</button>`;
+      el.querySelector('.emoji').textContent = a.emoji || '📱';
+      el.querySelector('.n').textContent = a.name;
+      el.querySelector('.i').textContent = a.id;
+      el.querySelector('.c').onclick = () => copy(a.id);
+      el.querySelector('.d').onclick = () => {
+        if (!confirm(`להסיר את ${a.name} מהרשימה?`)) return;
+        apps.splice(i, 1);
+        saveApps(apps);
+        renderApps();
+      };
+      $('apps').appendChild(el);
+    });
+  }
+
+  function renderSettings() {
+    const s = getSettings();
+    $('waitSeconds').value = s.waitSeconds;
+    $('unlockMinutes').value = s.unlockMinutes;
+    $('shortcutName').value = s.shortcutName;
+    document.querySelectorAll('.scName').forEach((e) => (e.textContent = s.shortcutName));
+    $('gateUrl').textContent = blockUrl('').replace(/=$/, '=');
+  }
+
+  $('saveSettings').onclick = () => {
+    saveSettings({
+      waitSeconds: Math.max(0, Math.min(120, Number($('waitSeconds').value) || 0)),
+      unlockMinutes: Math.max(1, Math.min(240, Number($('unlockMinutes').value) || 5)),
+      shortcutName: $('shortcutName').value.trim() || 'פתיחה',
+    });
+    renderSettings();
+    toast('נשמר ✓');
+  };
+
+  $('addApp').onclick = () => {
+    const name = $('newName').value.trim();
+    const id = $('newId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    let scheme = $('newScheme').value.trim();
+    if (!name || !id) return toast('צריך שם ומזהה');
+    if (scheme && !scheme.includes(':')) scheme += '://';
+    const apps = getApps();
+    if (apps.some((a) => a.id === id)) return toast('המזהה כבר קיים');
+    apps.push({ id, name, scheme, emoji: $('newEmoji').value.trim() || '📱' });
+    saveApps(apps);
+    ['newName', 'newId', 'newScheme', 'newEmoji'].forEach((k) => ($(k).value = ''));
+    renderApps();
+    toast('נוסף ✓');
+  };
+
+  document.querySelectorAll('[data-copy-el]').forEach((b) => {
+    b.onclick = () => copy($(b.dataset.copyEl).textContent);
+  });
+
+  $('resetStats').onclick = (e) => {
+    e.preventDefault();
+    if (confirm('לאפס את כל הסטטיסטיקה?')) {
+      localStorage.removeItem(KEYS.events);
+      renderStats();
+      renderApps();
+    }
+  };
+
+  renderStats();
+  renderApps();
+  renderSettings();
+  addEventListener('pageshow', () => { renderStats(); renderApps(); });
+</script>
+</body>
+</html>
