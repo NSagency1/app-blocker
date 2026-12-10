@@ -20,7 +20,21 @@
   <div class="card center">
     <div class="lock" id="modeIcon">🔓</div>
     <p class="mode-text" id="modeText">החסימה כבויה</p>
-    <button class="big" id="toggle">🔒 לחסום עכשיו</button>
+
+    <div id="pick">
+      <p class="muted">לכמה זמן לחסום?</p>
+      <div class="durations">
+        <button class="big" data-hours="1">שעה</button>
+        <button class="big" data-hours="2">שעתיים</button>
+        <button class="big" data-hours="3">3 שעות</button>
+      </div>
+      <p class="muted small">אחרי שלוחצים אין ביטול – זה נפתח לבד כשהזמן נגמר.</p>
+    </div>
+
+    <div id="running" class="hidden">
+      <p class="countdown" id="left">0:00</p>
+      <p class="muted small" id="untilLine"></p>
+    </div>
   </div>
 
   <p class="muted small center" id="todayLine"></p>
@@ -59,7 +73,8 @@
             <li><b>Error If Not Found</b> ← כבוי</li>
           </ul>
         </li>
-        <li>חפש <b>If</b> והוסף. תנאי: <b>File</b> ← <b>contains</b> ← כתוב <code>on</code>.</li>
+        <li>חפש <b>Get Dates from Input</b> והוסף (הקלט שלו: <b>File</b>).</li>
+        <li>חפש <b>If</b> והוסף. תנאי: <b>Dates</b> ← <b>is after</b> ← <b>Current Date</b>.</li>
         <li>חפש <b>Open URLs</b>, גרור אותו לתוך ה-If (מתחת לשורה של If), והדבק:
           <br><code id="blockUrl"></code>
           <br><button class="small ghost" id="copyUrl">העתק</button>
@@ -70,7 +85,7 @@
   </div>
 
   <div class="card">
-    <p class="small"><b>בדיקה:</b> לחץ "לחסום עכשיו" למעלה, ואז נסה לפתוח את אחת האפליקציות.</p>
+    <p class="small"><b>בדיקה:</b> בחר "שעה" למעלה, ואז נסה לפתוח את אחת האפליקציות.</p>
   </div>
 
   <p class="muted small footer">הכל נשמר רק בטלפון שלך.</p>

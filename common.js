@@ -1,9 +1,10 @@
 // משותף לדשבורד ולמסך החסימה. הכל נשמר ב-localStorage של Safari בטלפון.
 //
 // איך החסימה עובדת:
-// - כפתור בדשבורד מפעיל את קיצור הדרך "מצב" עם הטקסט on / off.
-// - "מצב" שומר את הטקסט לקובץ Shortcuts/blocker-mode.txt.
-// - אוטומציה ("אפליקציה נפתחת") קוראת את הקובץ, ואם כתוב בו on – פותחת את block.html.
+// - בוחרים בדשבורד לכמה זמן לחסום. הכפתור מפעיל את קיצור הדרך "מצב" עם התאריך שעד אליו חוסמים.
+// - "מצב" שומר את התאריך לקובץ Shortcuts/blocker-mode.txt.
+// - אוטומציה ("אפליקציה נפתחת") קוראת את התאריך, ואם הוא עוד לא עבר – פותחת את block.html.
+// - אין כפתור ביטול: החסימה נגמרת לבד כשהזמן עובר.
 
 const SHORTCUT_NAME = 'מצב';
 
@@ -37,18 +38,39 @@ function cleanId(id) {
   return String(id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 }
 
-// המצב כפי שנקבע בפעם האחרונה מהדשבורד: {on: bool, t: timestamp}
-const getMode = () => load(KEYS.mode, { on: false, t: 0 });
-const saveMode = (on) => save(KEYS.mode, { on, t: Date.now() });
+// עד מתי חסום (timestamp במילישניות). 0 = לא חסום.
+const getUntil = () => Number(load(KEYS.mode, {}).until) || 0;
+const saveUntil = (until) => save(KEYS.mode, { until });
+const isBlocked = () => getUntil() > Date.now();
 
-// הקישור שמפעיל את קיצור הדרך "מצב" עם on או off
-function modeUrl(on) {
+// תאריך בפורמט ISO 8601 עם אזור זמן, שקיצורים יודעים לקרוא: 2026-12-10T21:30:00+02:00
+function isoLocal(ms) {
+  const d = new Date(ms);
+  const p = (n) => String(Math.abs(n)).padStart(2, '0');
+  const off = -d.getTimezoneOffset();
+  return (
+    `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` +
+    `T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}` +
+    `${off >= 0 ? '+' : '-'}${p(Math.floor(Math.abs(off) / 60))}:${p(Math.abs(off) % 60)}`
+  );
+}
+
+// הקישור שמפעיל את קיצור הדרך "מצב" עם התאריך שעד אליו חוסמים
+function modeUrl(until) {
   return (
     'shortcuts://run-shortcut?name=' +
     encodeURIComponent(SHORTCUT_NAME) +
     '&input=text&text=' +
-    (on ? 'on' : 'off')
+    encodeURIComponent(isoLocal(until))
   );
+}
+
+// "2:05:09" או "5:09"
+function formatLeft(ms) {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
 }
 
 // אירועים: {t: timestamp, app: id, type: 'attempt'}
