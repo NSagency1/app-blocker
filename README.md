@@ -24,7 +24,7 @@
 | `common.js` | אחסון, סטטיסטיקה ובניית קישורים (משותף לשני הדפים) |
 | `style.css` | עיצוב |
 | `sw.js` | עבודה גם בלי אינטרנט |
-| `.github/workflows/pages.yml` | פרסום אוטומטי ל-GitHub Pages בכל push ל-`main` |
+| (GitHub Pages) | מתפרסם אוטומטית מענף `main` בכל שינוי |
 
 ## פיתוח מהטלפון
 

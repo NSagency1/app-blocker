@@ -3,7 +3,7 @@
 The owner develops this **from their iPhone only** (Claude Code on the web/mobile). They speak Hebrew; reply in Hebrew.
 
 - Static site, no build step, no dependencies. Plain HTML/CSS/JS, Hebrew RTL UI.
-- Deployed by `.github/workflows/pages.yml` to GitHub Pages on every push to `main`:
+- Deployed by GitHub Pages "Deploy from a branch" (main, root) on every push to `main`:
   https://nsagency1.github.io/app-blocker/
 - A web page cannot block iOS apps itself. Blocking is done by iOS Shortcuts:
   personal automation "App is opened" → shortcut `שער` (gate) → opens `block.html?app=<id>`.
