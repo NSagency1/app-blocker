@@ -15,109 +15,67 @@
 </head>
 <body>
 <main>
-  <h1>🛡️ חוסם אפליקציות</h1>
-  <p class="muted">כל פעם שתפתח אפליקציה חסומה, יופיע מסך שעוצר אותך לרגע.</p>
+  <h1>🛡️ חוסם</h1>
 
-  <h2>היום</h2>
-  <div class="stats">
-    <div class="card stat"><b id="sAttempt">0</b><span>ניסיונות</span></div>
-    <div class="card stat"><b id="sResisted">0</b><span>ויתרתי</span></div>
-    <div class="card stat"><b id="sOpened">0</b><span>פתחתי בכל זאת</span></div>
-  </div>
-  <p class="muted small" id="weekLine"></p>
-
-  <h2>אפליקציות</h2>
-  <p class="muted small">לחץ "העתק" כדי להעתיק את המזהה שצריך לשים בקיצור הדרך.</p>
-  <div id="apps"></div>
-
-  <details class="card">
-    <summary>➕ הוספת אפליקציה</summary>
-    <label>שם</label><input id="newName" placeholder="למשל Netflix">
-    <label>מזהה (אנגלית, בלי רווחים)</label><input id="newId" dir="ltr" placeholder="netflix">
-    <label>סכמת פתיחה (URL scheme)</label><input id="newScheme" dir="ltr" placeholder="nflx://">
-    <label>אימוג׳י</label><input id="newEmoji" placeholder="🎬">
-    <button class="block" id="addApp">הוסף</button>
-  </details>
-
-  <h2>הגדרות</h2>
-  <div class="card">
-    <label>כמה שניות לחכות במסך החסימה</label>
-    <input id="waitSeconds" type="number" min="0" max="120" inputmode="numeric">
-    <label>לכמה דקות לפתוח כשבוחרים "בכל זאת לפתוח"</label>
-    <input id="unlockMinutes" type="number" min="1" max="240" inputmode="numeric">
-    <label>שם קיצור הדרך לפתיחה (חייב להיות זהה לשם בקיצורים)</label>
-    <input id="shortcutName">
-    <button class="block" id="saveSettings">שמור</button>
+  <div class="card center">
+    <div class="lock" id="modeIcon">🔓</div>
+    <p class="mode-text" id="modeText">החסימה כבויה</p>
+    <button class="big" id="toggle">🔒 לחסום עכשיו</button>
   </div>
 
-  <h2>📲 התקנה – פעם אחת</h2>
-  <div class="card">
-    <details>
-      <summary>שלב 1: להוסיף את הדף למסך הבית</summary>
-      <ol>
-        <li>פתח את הדף הזה ב-<b>Safari</b>.</li>
-        <li>לחץ על כפתור השיתוף ⬆️ ← <b>הוסף למסך הבית</b>.</li>
-      </ol>
-      <p class="muted small">הדף נפתח ב-Safari כדי שהסטטיסטיקה של מסך החסימה ושל הדשבורד תהיה משותפת.</p>
-    </details>
-  </div>
+  <p class="muted small center" id="todayLine"></p>
+
+  <h2>📲 הגדרה – פעם אחת</h2>
 
   <div class="card">
     <details>
-      <summary>שלב 2: קיצור דרך "שער" (בודק אם מותר עכשיו)</summary>
-      <p class="small">באפליקציית <b>קיצורים</b> ← <b>+</b> ← קרא לו <code>שער</code>, והוסף את הפעולות לפי הסדר:</p>
+      <summary>שלב 1: קיצור דרך "מצב"</summary>
       <ol class="small">
-        <li><b>קבל קובץ</b> (Get File): תיקיה = <code>Shortcuts</code>, נתיב = <code>blocker-</code><i>קלט קיצור הדרך</i><code>.txt</code>, <b>כבה</b> את "שגיאה אם לא נמצא".</li>
-        <li><b>אם</b> (If) ← <i>קובץ</i> ← <b>יש ערך כלשהו</b>:
+        <li>אפליקציית <b>קיצורים</b> ← <b>+</b> ← תן לו את השם <code>מצב</code>.</li>
+        <li>חפש <b>Save File</b> (שמור קובץ) והוסף.</li>
+        <li>במקום שכתוב <i>Text</i> / <i>קלט</i>, בחר <b>Shortcut Input</b> (קלט קיצור הדרך).</li>
+        <li>לחץ על החץ הקטן בפעולה:
           <ul>
-            <li><b>קבל תאריכים מהקלט</b> (Get Dates from Input) ← <i>קובץ</i>.</li>
-            <li><b>אם</b> ← <i>תאריכים</i> ← <b>אחרי</b> ← <i>תאריך נוכחי</i> ← בפנים: <b>עצור קיצור דרך זה</b> (Stop This Shortcut).</li>
+            <li><b>Ask Where to Save</b> ← כבוי</li>
+            <li><b>Destination Path</b> ← <code>blocker-mode.txt</code></li>
+            <li><b>Overwrite If File Exists</b> ← דלוק</li>
           </ul>
         </li>
-        <li><b>פתח כתובות URL</b>: <code id="gateUrl"></code><i>קלט קיצור הדרך</i></li>
-      </ol>
-      <p class="muted small">בהגדרות הקיצור (ⓘ) סמן שהוא מקבל <b>טקסט</b> כקלט.</p>
-      <button class="small ghost" data-copy-el="gateUrl">העתק כתובת</button>
-    </details>
-  </div>
-
-  <div class="card">
-    <details>
-      <summary>שלב 3: קיצור דרך "<span class="scName"></span>" (פתיחה זמנית)</summary>
-      <p class="small">קיצור דרך חדש בשם <code class="scName"></code>, שמקבל <b>טקסט</b>:</p>
-      <ol class="small">
-        <li><b>פצל טקסט</b> (Split Text) ← <i>קלט קיצור הדרך</i> ← לפי <b>מותאם אישית</b>: <code>|</code></li>
-        <li><b>קבל פריט מרשימה</b> ← <b>פריט באינדקס</b> 1 ← שנה שם המשתנה ל-<code>id</code> (הגדר משתנה).</li>
-        <li><b>קבל פריט מרשימה</b> ← אינדקס 2 ← הגדר משתנה <code>scheme</code>.</li>
-        <li><b>קבל פריט מרשימה</b> ← אינדקס 3 ← הגדר משתנה <code>minutes</code>.</li>
-        <li><b>התאם תאריך</b> (Adjust Date) ← <b>הוסף</b> <i>minutes</i> <b>דקות</b> ל-<i>תאריך נוכחי</i>.</li>
-        <li><b>עצב תאריך</b> (Format Date) ← <i>התאריך המותאם</i> ← פורמט <b>ISO 8601</b>, כולל שעה.</li>
-        <li><b>שמור קובץ</b> (Save File) ← <i>התאריך המעוצב</i> ← תיקיה <code>Shortcuts</code>, תת-נתיב <code>blocker-</code><i>id</i><code>.txt</code>, <b>החלף אם קיים</b> = מופעל, <b>כבה</b> "שאל היכן לשמור".</li>
-        <li><b>פתח כתובות URL</b> ← <i>scheme</i>.</li>
+        <li>לחץ <b>Done</b>.</li>
       </ol>
     </details>
   </div>
 
   <div class="card">
     <details>
-      <summary>שלב 4: אוטומציה לכל אפליקציה</summary>
+      <summary>שלב 2: אוטומציה שחוסמת</summary>
       <ol class="small">
-        <li>קיצורים ← <b>אוטומציה</b> ← <b>+</b> ← <b>אפליקציה</b>.</li>
-        <li>בחר את האפליקציות לחסום (למשל Instagram), סמן <b>נפתחת</b>, ובחר <b>הפעל מיד</b>.</li>
-        <li>פעולה: <b>הפעל קיצור דרך</b> ← <code>שער</code>, וכקלט כתוב את המזהה של האפליקציה (למשל <code>instagram</code>) מהרשימה למעלה.</li>
+        <li>קיצורים ← <b>Automation</b> ← <b>+</b> ← <b>App</b>.</li>
+        <li><b>Choose</b> ← בחר את כל האפליקציות שרוצים לחסום ← Done.</li>
+        <li>סמן <b>Is Opened</b> ו-<b>Run Immediately</b> ← Next ← <b>New Blank Automation</b>.</li>
+        <li>חפש <b>Get File</b> והוסף. בחץ הקטן:
+          <ul>
+            <li><b>File Path</b> ← <code>blocker-mode.txt</code></li>
+            <li><b>Error If Not Found</b> ← כבוי</li>
+          </ul>
+        </li>
+        <li>חפש <b>If</b> והוסף. תנאי: <b>File</b> ← <b>contains</b> ← כתוב <code>on</code>.</li>
+        <li>חפש <b>Open URLs</b>, גרור אותו לתוך ה-If (מתחת לשורה של If), והדבק:
+          <br><code id="blockUrl"></code>
+          <br><button class="small ghost" id="copyUrl">העתק</button>
+        </li>
+        <li>לחץ <b>Done</b>.</li>
       </ol>
-      <p class="muted small">צריך אוטומציה נפרדת לכל אפליקציה, כי לכל אחת מזהה אחר.</p>
     </details>
   </div>
 
   <div class="card">
-    <p class="small"><b>בדיקה:</b> אפשר לפתוח את מסך החסימה ידנית כדי לראות איך הוא נראה:</p>
-    <a class="btn ghost block" href="block.html?app=instagram">נסה את מסך החסימה</a>
+    <p class="small"><b>בדיקה:</b> לחץ "לחסום עכשיו" למעלה, ואז נסה לפתוח את אחת האפליקציות.</p>
   </div>
 
-  <p class="muted small footer">הכל נשמר רק בטלפון שלך. <a href="#" id="resetStats">איפוס סטטיסטיקה</a></p>
+  <p class="muted small footer">הכל נשמר רק בטלפון שלך.</p>
 </main>
-<div class="toast" id="toast">הועתק ✓</div>
+<div class="toast" id="toast"></div>
 
 <script src="common.js"></script>
 <script src="dashboard.js"></script>

@@ -1,5 +1,5 @@
 // Service worker: רשת קודם, ואם אין אינטרנט – מהמטמון.
-const CACHE = 'app-blocker-v3';
+const CACHE = 'app-blocker-v4';
 const FILES = ['./', 'index.html', 'block.html', 'style.css', 'common.js', 'block.js', 'dashboard.js', 'manifest.webmanifest', 'icons/icon-180.png'];
 
 self.addEventListener('install', (e) => {
