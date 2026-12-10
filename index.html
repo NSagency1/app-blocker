@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1116">
   <meta name="apple-mobile-web-app-title" content="חוסם">
@@ -113,110 +115,11 @@
     <a class="btn ghost block" href="block.html?app=instagram">נסה את מסך החסימה</a>
   </div>
 
-  <p class="muted small" style="margin-top:32px">הכל נשמר רק בטלפון שלך. <a href="#" id="resetStats" style="color:var(--muted)">איפוס סטטיסטיקה</a></p>
+  <p class="muted small footer">הכל נשמר רק בטלפון שלך. <a href="#" id="resetStats">איפוס סטטיסטיקה</a></p>
 </main>
 <div class="toast" id="toast">הועתק ✓</div>
 
 <script src="common.js"></script>
-<script>
-  const $ = (id) => document.getElementById(id);
-
-  function toast(msg) {
-    $('toast').textContent = msg;
-    $('toast').classList.add('show');
-    setTimeout(() => $('toast').classList.remove('show'), 1400);
-  }
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); toast('הועתק ✓'); }
-    catch { prompt('העתק:', text); }
-  }
-
-  function renderStats() {
-    const t = stats();
-    $('sAttempt').textContent = t.attempt;
-    $('sResisted').textContent = t.resisted;
-    $('sOpened').textContent = t.opened;
-    const w = stats({ since: Date.now() - 7 * 864e5 });
-    $('weekLine').textContent = `ב-7 הימים האחרונים: ${w.attempt} ניסיונות, ויתרת ${w.resisted} פעמים.`;
-  }
-
-  function renderApps() {
-    const apps = getApps();
-    $('apps').innerHTML = '';
-    apps.forEach((a, i) => {
-      const s = stats({ app: a.id });
-      const el = document.createElement('div');
-      el.className = 'card row';
-      el.innerHTML = `
-        <div class="emoji"></div>
-        <div class="grow"><b class="n"></b><div class="muted small">מזהה: <code class="i"></code> · היום: ${s.attempt}</div></div>
-        <button class="small ghost c">העתק</button>
-        <button class="small ghost d" aria-label="מחק">🗑</button>`;
-      el.querySelector('.emoji').textContent = a.emoji || '📱';
-      el.querySelector('.n').textContent = a.name;
-      el.querySelector('.i').textContent = a.id;
-      el.querySelector('.c').onclick = () => copy(a.id);
-      el.querySelector('.d').onclick = () => {
-        if (!confirm(`להסיר את ${a.name} מהרשימה?`)) return;
-        apps.splice(i, 1);
-        saveApps(apps);
-        renderApps();
-      };
-      $('apps').appendChild(el);
-    });
-  }
-
-  function renderSettings() {
-    const s = getSettings();
-    $('waitSeconds').value = s.waitSeconds;
-    $('unlockMinutes').value = s.unlockMinutes;
-    $('shortcutName').value = s.shortcutName;
-    document.querySelectorAll('.scName').forEach((e) => (e.textContent = s.shortcutName));
-    $('gateUrl').textContent = blockUrl('').replace(/=$/, '=');
-  }
-
-  $('saveSettings').onclick = () => {
-    saveSettings({
-      waitSeconds: Math.max(0, Math.min(120, Number($('waitSeconds').value) || 0)),
-      unlockMinutes: Math.max(1, Math.min(240, Number($('unlockMinutes').value) || 5)),
-      shortcutName: $('shortcutName').value.trim() || 'פתיחה',
-    });
-    renderSettings();
-    toast('נשמר ✓');
-  };
-
-  $('addApp').onclick = () => {
-    const name = $('newName').value.trim();
-    const id = $('newId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-    let scheme = $('newScheme').value.trim();
-    if (!name || !id) return toast('צריך שם ומזהה');
-    if (scheme && !scheme.includes(':')) scheme += '://';
-    const apps = getApps();
-    if (apps.some((a) => a.id === id)) return toast('המזהה כבר קיים');
-    apps.push({ id, name, scheme, emoji: $('newEmoji').value.trim() || '📱' });
-    saveApps(apps);
-    ['newName', 'newId', 'newScheme', 'newEmoji'].forEach((k) => ($(k).value = ''));
-    renderApps();
-    toast('נוסף ✓');
-  };
-
-  document.querySelectorAll('[data-copy-el]').forEach((b) => {
-    b.onclick = () => copy($(b.dataset.copyEl).textContent);
-  });
-
-  $('resetStats').onclick = (e) => {
-    e.preventDefault();
-    if (confirm('לאפס את כל הסטטיסטיקה?')) {
-      localStorage.removeItem(KEYS.events);
-      renderStats();
-      renderApps();
-    }
-  };
-
-  renderStats();
-  renderApps();
-  renderSettings();
-  addEventListener('pageshow', () => { renderStats(); renderApps(); });
-</script>
+<script src="dashboard.js"></script>
 </body>
 </html>

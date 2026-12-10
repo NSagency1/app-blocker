@@ -15,3 +15,8 @@ The owner develops this **from their iPhone only** (Claude Code on the web/mobil
   `display: "browser"` on purpose, so the home-screen icon opens Safari and shares storage with
   the block page, which Shortcuts always opens in Safari.
 - Bump `CACHE` in `sw.js` when changing cached files.
+- Security: pages carry a strict CSP (`script-src 'self'; style-src 'self'`), so never add inline
+  `<script>` blocks or `style="..."` attributes; put code in `*.js` and styles in `style.css`.
+  Use `textContent`, not `innerHTML`, for any user/URL data. `block.html` only offers "open anyway"
+  for apps already in the user's list (`findApp` returns null otherwise); IDs go through `cleanId`
+  and schemes through `isValidScheme` because both end up in the Shortcuts input.

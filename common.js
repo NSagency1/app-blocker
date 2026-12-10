@@ -33,9 +33,20 @@ const saveApps = (apps) => save(KEYS.apps, apps);
 const getSettings = () => ({ ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) });
 const saveSettings = (s) => save(KEYS.settings, s);
 
+// מזהה: רק אותיות קטנות באנגלית, ספרות, - ו-_ (מונע הזרקה לנתיב הקובץ בקיצור הדרך)
+function cleanId(id) {
+  return String(id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+}
+
+// סכמה חוקית בלבד, למשל instagram:// (בלי javascript:, בלי | שמשמש כמפריד)
+function isValidScheme(scheme) {
+  return /^[a-z][a-z0-9+.-]{0,30}:\/\/[^\s|]*$/i.test(scheme) && !/^(javascript|data|file):/i.test(scheme);
+}
+
+// מחזיר את האפליקציה מהרשימה, או null אם היא לא ברשימה (למשל קישור ממישהו אחר)
 function findApp(id) {
-  const app = getApps().find((a) => a.id === id);
-  return app || { id, name: id || 'האפליקציה', scheme: id ? id + '://' : '', emoji: '📱' };
+  id = cleanId(id);
+  return getApps().find((a) => a.id === id) || null;
 }
 
 // אירועים: {t: timestamp, app: id, type: 'attempt' | 'resisted' | 'opened'}
@@ -69,7 +80,9 @@ function blockUrl(appId) {
 
 // הקישור שמפעיל את קיצור הדרך "פתיחה" עם: מזהה|סכמה|דקות
 function unlockUrl(app, settings = getSettings()) {
-  const text = [app.id, app.scheme, settings.unlockMinutes].join('|');
+  if (!isValidScheme(app.scheme)) return null;
+  const minutes = Math.max(1, Math.min(240, Math.round(Number(settings.unlockMinutes) || 5)));
+  const text = [cleanId(app.id), app.scheme, minutes].join('|');
   return (
     'shortcuts://run-shortcut?name=' +
     encodeURIComponent(settings.shortcutName) +

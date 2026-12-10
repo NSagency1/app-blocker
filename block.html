@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1116">
   <title>רגע לפני…</title>
@@ -10,7 +12,7 @@
 </head>
 <body>
   <div class="block-screen">
-    <div class="emoji" id="emoji" style="font-size:48px;width:auto">📱</div>
+    <div class="emoji hero-emoji" id="emoji">📱</div>
     <h1 id="title">רגע לפני שנכנסים…</h1>
     <p class="muted" id="subtitle">נשום עמוק. באמת צריך את זה עכשיו?</p>
 
@@ -27,50 +29,11 @@
       <h2>כל הכבוד! 🎉</h2>
       <p class="muted">עכשיו פשוט סגור את Safari (החלק למעלה לחזרה למסך הבית).</p>
       <p class="muted small" id="resistedLine"></p>
-      <a class="btn ghost block" href="./" style="margin-top:16px">לדשבורד</a>
+      <a class="btn ghost block mt" href="./">לדשבורד</a>
     </div>
   </div>
 
   <script src="common.js"></script>
-  <script>
-    const params = new URLSearchParams(location.search);
-    const app = findApp((params.get('app') || '').toLowerCase());
-    const settings = getSettings();
-    const $ = (id) => document.getElementById(id);
-
-    logEvent(app.id, 'attempt');
-
-    $('emoji').textContent = app.emoji || '📱';
-    $('title').textContent = `רגע לפני ${app.name}…`;
-    const today = stats({ app: app.id });
-    $('todayLine').textContent =
-      today.attempt === 1 ? 'זו הפעם הראשונה היום.' : `זו הפעם ה-${today.attempt} היום שניסית לפתוח.`;
-
-    let left = Math.max(0, Number(settings.waitSeconds) || 0);
-    const tick = () => {
-      $('counter').textContent = left;
-      if (left <= 0) {
-        $('counter').textContent = '✓';
-        $('choices').classList.add('show');
-        return;
-      }
-      left--;
-      setTimeout(tick, 1000);
-    };
-    tick();
-
-    $('resist').onclick = () => {
-      logEvent(app.id, 'resisted');
-      const s = stats();
-      $('choices').classList.remove('show');
-      $('done').classList.add('show');
-      $('resistedLine').textContent = `היום ויתרת ${s.resisted} פעמים.`;
-    };
-
-    $('open').onclick = () => {
-      logEvent(app.id, 'opened');
-      location.href = unlockUrl(app, settings);
-    };
-  </script>
+  <script src="block.js"></script>
 </body>
 </html>
