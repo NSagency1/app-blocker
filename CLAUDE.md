@@ -8,7 +8,7 @@ The owner develops this **from their iPhone only** (Claude Code on the web/mobil
 - A web page cannot block iOS apps itself. Blocking is done by iOS Shortcuts:
   personal automation "App is opened" → shortcut `שער` (gate) → opens `block.html?app=<id>`.
   "Open anyway" opens `shortcuts://run-shortcut?name=<unlock>&input=text&text=<id>|<scheme>|<minutes>`;
-  the unlock shortcut writes an "allowed until" date to `Shortcuts/blocker-<id>` and opens the app's URL scheme,
+  the unlock shortcut writes an "allowed until" date (ISO 8601) to `Shortcuts/blocker-<id>.txt` and opens the app's URL scheme,
   and the gate shortcut stops early while that date is in the future (prevents a loop).
   Keep this text format stable, or update the in-app instructions in `index.html` too.
 - State lives in Safari `localStorage` (`ab.apps`, `ab.settings`, `ab.events`). The manifest uses

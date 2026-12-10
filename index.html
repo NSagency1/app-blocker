@@ -65,11 +65,11 @@
       <summary>שלב 2: קיצור דרך "שער" (בודק אם מותר עכשיו)</summary>
       <p class="small">באפליקציית <b>קיצורים</b> ← <b>+</b> ← קרא לו <code>שער</code>, והוסף את הפעולות לפי הסדר:</p>
       <ol class="small">
-        <li><b>קבלת קובץ מתיקיה</b> (Get File from Folder): תיקיה = <code>Shortcuts</code>, שם קובץ = <code>blocker-</code> + <i>קלט קיצור הדרך</i>, <b>בטל</b> את "הצג שגיאה אם לא נמצא".</li>
-        <li><b>אם</b> (If) ← <i>קובץ</i> ← <b>קיים</b> (has any value):
+        <li><b>קבל קובץ</b> (Get File): תיקיה = <code>Shortcuts</code>, נתיב = <code>blocker-</code><i>קלט קיצור הדרך</i><code>.txt</code>, <b>כבה</b> את "שגיאה אם לא נמצא".</li>
+        <li><b>אם</b> (If) ← <i>קובץ</i> ← <b>יש ערך כלשהו</b>:
           <ul>
-            <li><b>קבל תאריכים מ</b> (Get Dates from) ← <i>קובץ</i>.</li>
-            <li><b>אם</b> ← <i>תאריך נוכחי</i> ← <b>לפני</b> ← <i>תאריכים</i> ← <b>עצור קיצור דרך</b> (Stop This Shortcut).</li>
+            <li><b>קבל תאריכים מהקלט</b> (Get Dates from Input) ← <i>קובץ</i>.</li>
+            <li><b>אם</b> ← <i>תאריכים</i> ← <b>אחרי</b> ← <i>תאריך נוכחי</i> ← בפנים: <b>עצור קיצור דרך זה</b> (Stop This Shortcut).</li>
           </ul>
         </li>
         <li><b>פתח כתובות URL</b>: <code id="gateUrl"></code><i>קלט קיצור הדרך</i></li>
@@ -89,7 +89,8 @@
         <li><b>קבל פריט מרשימה</b> ← אינדקס 2 ← הגדר משתנה <code>scheme</code>.</li>
         <li><b>קבל פריט מרשימה</b> ← אינדקס 3 ← הגדר משתנה <code>minutes</code>.</li>
         <li><b>התאם תאריך</b> (Adjust Date) ← <b>הוסף</b> <i>minutes</i> <b>דקות</b> ל-<i>תאריך נוכחי</i>.</li>
-        <li><b>שמור קובץ</b> ← <i>התאריך המותאם</i> ← תיקיה <code>Shortcuts</code>, תת-נתיב <code>blocker-</code><i>id</i>, <b>החלף אם קיים</b> = מופעל, <b>בטל</b> "שאל היכן לשמור".</li>
+        <li><b>עצב תאריך</b> (Format Date) ← <i>התאריך המותאם</i> ← פורמט <b>ISO 8601</b>, כולל שעה.</li>
+        <li><b>שמור קובץ</b> (Save File) ← <i>התאריך המעוצב</i> ← תיקיה <code>Shortcuts</code>, תת-נתיב <code>blocker-</code><i>id</i><code>.txt</code>, <b>החלף אם קיים</b> = מופעל, <b>כבה</b> "שאל היכן לשמור".</li>
         <li><b>פתח כתובות URL</b> ← <i>scheme</i>.</li>
       </ol>
     </details>
