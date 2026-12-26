@@ -3,7 +3,8 @@
 // איך החסימה עובדת:
 // - בוחרים בדשבורד לכמה זמן לחסום. הכפתור מפעיל את קיצור הדרך "מצב" עם התאריך שעד אליו חוסמים.
 // - "מצב" שומר את התאריך לקובץ Shortcuts/blocker-mode.txt.
-// - אוטומציה ("אפליקציה נפתחת") קוראת את התאריך, ואם הוא עוד לא עבר – פותחת את block.html.
+// - לכל אפליקציה יש אוטומציה ("אפליקציה נפתחת") שמפעילה את קיצור הדרך "בדיקה" עם הקוד שלה.
+//   "בדיקה" קורא את הקובץ, ואם הקוד מופיע בו והתאריך עוד לא עבר – פותח את block.html.
 // - אין כפתור ביטול: החסימה נגמרת לבד כשהזמן עובר.
 
 const SHORTCUT_NAME = 'מצב';
@@ -19,7 +20,7 @@ const APP_NAMES = {
   reddit: ['Reddit', '👽'],
 };
 
-const KEYS = { mode: 'ab.mode', events: 'ab.events', session: 'ab.session', keeper: 'ab.keeper', intro: 'ab.intro' };
+const KEYS = { mode: 'ab.mode', events: 'ab.events', session: 'ab.session', keeper: 'ab.keeper', intro: 'ab.intro', apps: 'ab.apps' };
 
 function load(key, fallback) {
   try {
@@ -55,13 +56,25 @@ function isoLocal(ms) {
   );
 }
 
-// הקישור שמפעיל את קיצור הדרך "מצב" עם התאריך שעד אליו חוסמים
+// האפליקציות שהמשתמש הוסיף: [{code: 'app01', name: 'TikTok', on: true}]
+// הקוד (app01, app02...) הוא מה שכותבים באוטומציה של אותה אפליקציה בקיצורים.
+const getApps = () => load(KEYS.apps, []).filter((a) => /^app\d\d$/.test(a.code) && !a.gone);
+const appsOn = () => getApps().filter((a) => a.on);
+
+// מה שנשמר בקובץ: התאריך שעד אליו חוסמים, ובשורה השנייה הקודים של האפליקציות הדלוקות.
+// בלי רשימת אפליקציות נשמר רק התאריך, כמו בגרסה הקודמת.
+function modeText(until) {
+  const codes = appsOn().map((a) => a.code);
+  return isoLocal(until) + (codes.length ? '\n' + codes.join(' ') : '');
+}
+
+// הקישור שמפעיל את קיצור הדרך "מצב" עם הטקסט לשמירה
 function modeUrl(until) {
   return (
     'shortcuts://run-shortcut?name=' +
     encodeURIComponent(SHORTCUT_NAME) +
     '&input=text&text=' +
-    encodeURIComponent(isoLocal(until))
+    encodeURIComponent(modeText(until))
   );
 }
 

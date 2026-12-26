@@ -8,12 +8,20 @@ The owner develops this **from their iPhone only** (Claude Code on the web/mobil
 - A web page cannot block iOS apps itself. Blocking is a timed lock done with iOS Shortcuts:
   - The dashboard offers focus (15 / 25 / 50 min, Pomodoro 25-5-25) and long locks (1 / 2 / 3 hours).
     Starting one opens
-    `shortcuts://run-shortcut?name=מצב&input=text&text=<ISO 8601 "blocked until", local offset>`.
+    `shortcuts://run-shortcut?name=מצב&input=text&text=<text>`. The text is the ISO 8601
+    "blocked until" date with local offset and, when the owner has added apps, a second line with
+    the codes of the apps switched on (`app01 app03`).
   - Shortcut `מצב` (1 action: Save File, Shortcut Input → `Shortcuts/blocker-mode.txt`, overwrite).
-  - One personal automation "App is opened" (all chosen apps, Run Immediately), as it works on the
-    owner's iOS: Get File from Folder `blocker-mode.txt` → Get Dates from Input → Get Time Between
-    Dates (Current Date → Dates, minutes) → If greater than 0 → URL `block.html` → Open URLs.
-  - **Do not change this Shortcuts contract** (shortcut name, file name, date format, bare
+  - Shortcut `בדיקה` (input: an app code): Get File from Folder `blocker-mode.txt` → Get Text →
+    If Text contains Shortcut Input → Get Dates → Get Time Between Dates (Current Date → Dates,
+    minutes) → If greater than 0 → URL `block.html` → Open URLs.
+  - One small personal automation per app ("App is opened", Run Immediately): Text `appNN` →
+    Run Shortcut `בדיקה` with that text. Codes are two digits so one never contains another, and
+    a removed app's code is never reused.
+  - The older single automation (no app check, blocks whenever the date is in the future) still
+    works with this file format; the owner may still have it for some apps.
+  - The `בדיקה` flow was written from here and not yet confirmed on the owner's phone.
+  - **Do not change this Shortcuts contract** (shortcut names, file name and format, app codes, bare
     `block.html` URL) without telling the owner first: they built it by hand on the phone.
   - By the owner's request there is no unblock button and no countdown before blocking: the lock
     ends by itself when the time passes. Pomodoro only locks the focus rounds; the next round is
@@ -22,9 +30,8 @@ The owner develops this **from their iPhone only** (Claude Code on the web/mobil
 - The gatekeeper ("השומר", `keeper.js`): a chat on `block.html` with pre-written replies in four
   styles (gentle / blunt / playful / witty) and a user-chosen name. It always refuses; it never
   unlocks. No AI, no network calls.
-- Things a web page cannot do, so they are not built: choosing the blocked apps (done in the
-  automation), daily limits by real usage, passes that reopen an app for a few minutes.
-- State lives in Safari `localStorage` (`ab.mode` = `{until}`, `ab.session`, `ab.keeper`, `ab.intro`, `ab.events`).
+- Things a web page cannot do, so they are not built: daily limits by real usage, passes that reopen an app for a few minutes.
+- State lives in Safari `localStorage` (`ab.mode` = `{until}`, `ab.session`, `ab.keeper`, `ab.intro`, `ab.apps`, `ab.events`).
   The real lock is the file; `ab.mode` is for display only. The manifest uses
   `display: "browser"` on purpose, so the home-screen icon opens Safari and shares storage with
   the block page, which Shortcuts always opens in Safari.

@@ -84,6 +84,14 @@
       <button class="chip" data-min="180">3 שעות</button>
     </div>
 
+    <p class="group-label">מה לנעול</p>
+    <div class="apps" id="apps"></div>
+    <div class="add-row">
+      <input id="appName" maxlength="24" placeholder="שם אפליקציה, למשל TikTok" autocomplete="off" enterkeyhint="done">
+      <button class="add" id="addApp">הוסף</button>
+    </div>
+    <p class="muted small" id="appsHint"></p>
+
     <button class="big" id="start">התחל · 25 דק׳</button>
     <p class="muted small center">אחרי שמתחילים אין ביטול. זה נפתח לבד כשהזמן נגמר.</p>
   </section>
@@ -94,7 +102,7 @@
     <p class="countdown" id="left">0:00</p>
     <p class="run-sub" id="untilLine"></p>
     <div class="progress"><i id="bar"></i></div>
-    <p class="run-note">האפליקציות סגורות. אין ביטול.</p>
+    <p class="run-note" id="runNote"></p>
     <p class="run-note" id="todayLine"></p>
   </section>
 
@@ -162,24 +170,37 @@
         </ol>
       </details>
       <details>
-        <summary>שלב 2: אוטומציה שחוסמת</summary>
+        <summary>שלב 2: קיצור דרך "בדיקה"</summary>
         <ol class="small">
-          <li>קיצורים ← <b>Automation</b> ← <b>+</b> ← <b>App</b>.</li>
-          <li><b>Choose</b> ← בחר את האפליקציות שרוצים לחסום ← Done.</li>
-          <li>סמן <b>Is Opened</b> ו-<b>Run Immediately</b> ← Next ← <b>New Blank Automation</b>.</li>
+          <li>קיצורים ← <b>+</b> ← תן לו את השם <code>בדיקה</code>.</li>
           <li>הוסף <b>Get File from Folder</b>. תיקייה: <b>Shortcuts</b>. נתיב: <code>blocker-mode.txt</code>. <b>Error If Not Found</b> ← כבוי.</li>
-          <li>הוסף <b>Get Dates from Input</b> (הקלט: <b>File</b>).</li>
-          <li>הוסף <b>Get Time Between Dates</b>: בין <b>Current Date</b> לבין <b>Dates</b>, ב-<b>Minutes</b>.</li>
-          <li>הוסף <b>If</b>: <b>Time Between Dates</b> ← <b>is greater than</b> ← <code>0</code>.</li>
-          <li>בתוך ה-If הוסף <b>URL</b> והדבק:
+          <li>הוסף <b>Get Text from Input</b> (הקלט: <b>File</b>).</li>
+          <li>הוסף <b>If</b>: <b>Text</b> ← <b>contains</b> ← לחץ על השדה ובחר <b>Shortcut Input</b>.</li>
+          <li>בתוך ה-If הוסף <b>Get Dates from Input</b> (הקלט: <b>Text</b>).</li>
+          <li>מתחתיו <b>Get Time Between Dates</b>: בין <b>Current Date</b> לבין <b>Dates</b>, ב-<b>Minutes</b>.</li>
+          <li>מתחתיו עוד <b>If</b>: <b>Time Between Dates</b> ← <b>is greater than</b> ← <code>0</code>.</li>
+          <li>בתוך ה-If השני הוסף <b>URL</b> והדבק:
             <br><code id="blockUrl"></code>
             <br><button class="ghost small" id="copyUrl">העתק</button>
           </li>
-          <li>מתחתיו, עדיין בתוך ה-If, הוסף <b>Open URLs</b>.</li>
-          <li>לחץ <b>Done</b>.</li>
+          <li>מתחתיו הוסף <b>Open URLs</b>. לחץ <b>Done</b>.</li>
         </ol>
       </details>
-      <p class="small"><b>בדיקה:</b> התחל 15 דקות למעלה, ואז נסה לפתוח אפליקציה חסומה.</p>
+      <details>
+        <summary>שלב 3: אוטומציה קטנה לכל אפליקציה</summary>
+        <p class="small">קודם הוסף את האפליקציות למעלה, ב"מה לנעול". לכל אחת יש קוד:</p>
+        <ul class="small" id="codeList"></ul>
+        <p class="small">ולכל אפליקציה, פעם אחת:</p>
+        <ol class="small">
+          <li>קיצורים ← <b>Automation</b> ← <b>+</b> ← <b>App</b> ← <b>Choose</b> ← בחר את האפליקציה.</li>
+          <li>סמן <b>Is Opened</b> ו-<b>Run Immediately</b> ← Next ← <b>New Blank Automation</b>.</li>
+          <li>הוסף <b>Text</b> וכתוב בו את הקוד של האפליקציה, למשל <code>app01</code>.</li>
+          <li>הוסף <b>Run Shortcut</b> ← בחר <b>בדיקה</b>. לחץ על החץ הקטן, וב-<b>Input</b> בחר <b>Text</b>.</li>
+          <li>לחץ <b>Done</b>.</li>
+        </ol>
+        <p class="small">אם יש לך אוטומציה ישנה מהגרסה הקודמת, כבה אותה (Automation ← האוטומציה ← כבה).</p>
+      </details>
+      <p class="small"><b>לבדוק שזה עובד:</b> התחל 15 דקות למעלה, ואז נסה לפתוח אפליקציה דלוקה (נחסמת) ואפליקציה כבויה (נפתחת).</p>
       <p class="muted small">חשוב: פתח את האתר הזה תמיד ב-Safari (או מהאייקון במסך הבית), כדי שמסך החסימה יידע כמה זמן נשאר.</p>
     </section>
 

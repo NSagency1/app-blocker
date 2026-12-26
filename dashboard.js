@@ -18,7 +18,7 @@ function startLock(min, rounds, round) {
   const start = Date.now();
   const until = start + min * 60e3;
   saveUntil(until);
-  save(KEYS.session, { min, rounds, round, start, until, seen: false });
+  save(KEYS.session, { min, rounds, round, start, until, seen: false, apps: appsOn().length });
   logEvent('app', 'lock', min);
   render();
   // מפעיל את קיצור הדרך "מצב", ששומר את התאריך לקובץ שהאוטומציה קוראת
@@ -39,7 +39,10 @@ document.querySelectorAll('.chip').forEach((chip) => {
     $('start').textContent = pick.rounds > 1 ? 'התחל · פומודורו' : `התחל · ${minLabel(pick.min)}`;
   };
 });
-$('start').onclick = () => startLock(pick.min, pick.rounds, 1);
+$('start').onclick = () => {
+  if (getApps().length && !appsOn().length) return toast('הדלק לפחות אפליקציה אחת');
+  startLock(pick.min, pick.rounds, 1);
+};
 $('nextRound').onclick = () => {
   const s = getSession();
   startLock(s.min, s.rounds, s.round + 1);
@@ -69,6 +72,8 @@ function render() {
     $('left').textContent = formatLeft(until - now);
     const hhmm = new Date(until).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
     $('untilLine').textContent = `נפתח לבד ב-${hhmm}`;
+    const k = s && s.apps;
+    $('runNote').textContent = (k ? (k === 1 ? 'אפליקציה אחת נעולה' : `${k} אפליקציות נעולות`) : 'האפליקציות סגורות') + '. אין ביטול.';
     const total = s ? s.until - s.start : 0;
     $('bar').style.width = total ? `${Math.min(100, ((now - s.start) / total) * 100)}%` : '0%';
     const n = countAttempts();
@@ -85,6 +90,74 @@ function render() {
     $('doneBig').textContent = total < 60 ? `${total} דקות.` : `${minLabel(total)}.`;
   }
 }
+
+// ---------- מה לנעול ----------
+function renderApps() {
+  const apps = getApps();
+  const box = $('apps');
+  const codes = $('codeList');
+  box.textContent = '';
+  codes.textContent = '';
+  apps.forEach((a) => {
+    const row = document.createElement('label');
+    row.className = 'app-row';
+    const name = document.createElement('span');
+    name.className = 'app-name';
+    name.textContent = a.name;
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.setAttribute('aria-label', 'הסר');
+    del.onclick = (e) => {
+      e.preventDefault();
+      if (!confirm(`להסיר את ${a.name}?`)) return;
+      save(KEYS.apps, load(KEYS.apps, []).map((x) => (x.code === a.code ? { ...x, gone: true, on: false, name: '' } : x)));
+      renderApps();
+    };
+    const sw = document.createElement('input');
+    sw.type = 'checkbox';
+    sw.className = 'switch';
+    sw.checked = !!a.on;
+    sw.onchange = () => {
+      save(KEYS.apps, load(KEYS.apps, []).map((x) => (x.code === a.code ? { ...x, on: sw.checked } : x)));
+      renderApps();
+    };
+    row.append(sw, name, del);
+    box.append(row);
+
+    const li = document.createElement('li');
+    const code = document.createElement('code');
+    code.textContent = a.code;
+    li.append(`${a.name}: `, code);
+    codes.append(li);
+  });
+  if (!apps.length) {
+    const li = document.createElement('li');
+    li.textContent = 'עוד לא הוספת אפליקציות.';
+    codes.append(li);
+  }
+  const n = appsOn().length;
+  $('appsHint').textContent = !apps.length
+    ? 'הוסף את האפליקציות שלך, ואז תוכל להדליק ולכבות כל אחת.'
+    : `${n} מתוך ${apps.length} דלוקות. אפליקציה חדשה צריכה אוטומציה קטנה בטלפון (שלב 3 למטה).`;
+}
+function addApp() {
+  const name = $('appName').value.trim().slice(0, 24);
+  if (!name) return;
+  const all = load(KEYS.apps, []);
+  if (all.length >= 99) return toast('הגעת למקסימום');
+  // קוד שהוסר לא חוזר לשימוש, כדי שאוטומציה ישנה לא תחסום אפליקציה אחרת
+  const code = 'app' + String(all.length + 1).padStart(2, '0');
+  all.push({ code, name, on: true });
+  save(KEYS.apps, all);
+  $('appName').value = '';
+  renderApps();
+  toast(`נוסף · הקוד: ${code}`);
+}
+$('addApp').onclick = addApp;
+$('appName').onkeydown = (e) => {
+  if (e.key === 'Enter') addApp();
+};
 
 // ---------- מספרים ----------
 const DAYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
@@ -189,6 +262,7 @@ $('replayIntro').onclick = () => {
 };
 
 render();
+renderApps();
 renderStats();
 renderKeeper();
 setInterval(render, 1000);
