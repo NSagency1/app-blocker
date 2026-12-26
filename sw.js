@@ -1,6 +1,6 @@
 // Service worker: רשת קודם, ואם אין אינטרנט – מהמטמון.
-const CACHE = 'app-blocker-v5';
-const FILES = ['./', 'index.html', 'block.html', 'style.css', 'common.js', 'block.js', 'dashboard.js', 'manifest.webmanifest', 'icons/icon-180.png'];
+const CACHE = 'app-blocker-v6';
+const FILES = ['./', 'index.html', 'block.html', 'style.css', 'common.js', 'keeper.js', 'block.js', 'dashboard.js', 'manifest.webmanifest', 'icons/icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1116">
+  <meta name="theme-color" content="#0c120e">
   <meta name="apple-mobile-web-app-title" content="חוסם">
   <title>חוסם אפליקציות</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -14,85 +14,183 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- הנוף שמופיע בזמן נעילה ובסוף הפתיח -->
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9dc0bd"/>
+        <stop offset="0.45" stop-color="#e8e5c9"/>
+        <stop offset="1" stop-color="#c9d8c0"/>
+      </linearGradient>
+      <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="700" fill="url(#sky)"/>
+    <g class="sun">
+      <circle cx="105" cy="250" r="62" fill="#fbe9c8" opacity="0.35"/>
+      <circle cx="105" cy="250" r="26" fill="#fcebcd"/>
+    </g>
+    <g class="birds" fill="none" stroke="#3f5c49" stroke-width="1.4" stroke-linecap="round">
+      <path d="M292 96q5-4 9 0q4-4 9 0"/>
+      <path d="M318 112q4-3 7 0q4-3 7 0"/>
+      <path d="M276 118q4-3 7 0q4-3 7 0"/>
+    </g>
+    <path fill="#93b3b3" d="M0 360L60 328L112 346L172 308L232 350L300 322L360 350L400 334V700H0Z"/>
+    <rect y="330" width="400" height="80" fill="url(#mist)"/>
+    <path fill="#7d9d8d" d="M0 432Q100 392 200 426T400 410V700H0Z"/>
+    <rect y="400" width="400" height="80" fill="url(#mist)" opacity="0.7"/>
+    <path fill="#5d7e69" d="M0 505Q120 462 240 506T400 482V700H0Z"/>
+    <path fill="#3f5c49" d="M0 596Q150 544 280 592T400 562V700H0Z"/>
+  </svg>
+</div>
+
+<!-- פתיח -->
+<div class="intro hidden" id="intro">
+  <p class="intro-line" id="introLine"></p>
+  <div class="intro-end hidden" id="introEnd">
+    <p class="logo">חוסם</p>
+    <p class="tagline">הזמן שלך חוזר אליך.</p>
+    <button class="big dark" id="introStart">בוא נתחיל</button>
+  </div>
+  <button class="skip" id="introSkip">דלג</button>
+</div>
+
 <main>
-  <h1>🛡️ חוסם</h1>
+  <header class="top">
+    <span class="brand">חוסם</span>
+    <span class="pill" id="statePill">פתוח</span>
+  </header>
 
-  <div class="card center">
-    <div class="lock" id="modeIcon">🔓</div>
-    <p class="mode-text" id="modeText">החסימה כבויה</p>
+  <!-- בחירת זמן -->
+  <section id="home">
+    <h1 class="hero">כמה זמן<br>להתנתק?</h1>
 
-    <div id="pick">
-      <p class="muted">לכמה זמן לחסום?</p>
-      <div class="durations">
-        <button class="big" data-hours="1">שעה</button>
-        <button class="big" data-hours="2">שעתיים</button>
-        <button class="big" data-hours="3">3 שעות</button>
+    <p class="group-label">פוקוס</p>
+    <div class="chips">
+      <button class="chip" data-min="15">15 דק׳</button>
+      <button class="chip on" data-min="25">25 דק׳</button>
+      <button class="chip" data-min="50">50 דק׳</button>
+      <button class="chip" data-min="25" data-rounds="2">פומודורו<small>25 · 5 · 25</small></button>
+    </div>
+
+    <p class="group-label">נעילה ארוכה</p>
+    <div class="chips three">
+      <button class="chip" data-min="60">שעה</button>
+      <button class="chip" data-min="120">שעתיים</button>
+      <button class="chip" data-min="180">3 שעות</button>
+    </div>
+
+    <button class="big" id="start">התחל · 25 דק׳</button>
+    <p class="muted small center">אחרי שמתחילים אין ביטול. זה נפתח לבד כשהזמן נגמר.</p>
+  </section>
+
+  <!-- נעול -->
+  <section id="running" class="run hidden">
+    <p class="run-label" id="runLabel"></p>
+    <p class="countdown" id="left">0:00</p>
+    <p class="run-sub" id="untilLine"></p>
+    <div class="progress"><i id="bar"></i></div>
+    <p class="run-note">האפליקציות סגורות. אין ביטול.</p>
+    <p class="run-note" id="todayLine"></p>
+  </section>
+
+  <!-- הפסקה בין סבבים של פומודורו -->
+  <section id="break" class="card center hidden">
+    <p class="group-label">הפסקה</p>
+    <p class="countdown light" id="breakLeft">5:00</p>
+    <p class="muted small" id="breakLine"></p>
+    <button class="big" id="nextRound">התחל סבב 2</button>
+    <button class="ghost" id="endSession">סיימתי להיום</button>
+  </section>
+
+  <!-- נגמר -->
+  <section id="done" class="card center hidden">
+    <p class="done-big" id="doneBig"></p>
+    <p class="done-sub">כולן שלך.</p>
+    <button class="big" id="doneOk">יופי</button>
+  </section>
+
+  <div id="more">
+    <section class="card">
+      <div class="stat-row">
+        <div><b id="lockedMin">0</b><span>דקות נעולות השבוע</span></div>
+        <div><b id="triesToday">0</b><span>ניסיונות כניסה היום</span></div>
       </div>
-      <p class="muted small">אחרי שלוחצים אין ביטול – זה נפתח לבד כשהזמן נגמר.</p>
-    </div>
+      <div class="bars" id="bars"></div>
+      <p class="muted small center">ניסיונות כניסה בזמן נעילה, 7 ימים אחרונים</p>
+    </section>
 
-    <div id="running" class="hidden">
-      <p class="countdown" id="left">0:00</p>
-      <p class="muted small" id="untilLine"></p>
-    </div>
+    <section class="card">
+      <h2>השומר שלך</h2>
+      <p class="muted small">הוא עונה לך במסך החסימה כשאתה מבקש "עוד 10 דקות". הוא תמיד מסרב.</p>
+      <label class="field">איך קוראים לו?
+        <input id="kName" maxlength="20" placeholder="השומר" autocomplete="off">
+      </label>
+      <p class="field-label">איך הוא מדבר?</p>
+      <div class="styles" id="kStyles">
+        <button class="style s-gentle" data-style="gentle">עדין</button>
+        <button class="style s-blunt" data-style="blunt">קשוח</button>
+        <button class="style s-playful" data-style="playful">שובב</button>
+        <button class="style s-witty" data-style="witty">שנון</button>
+      </div>
+      <div class="preview" id="kPreview">
+        <span class="ask">עוד 10 דקות?</span>
+        <p id="kSample"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>הגדרה בטלפון (פעם אחת)</h2>
+      <details>
+        <summary>שלב 1: קיצור דרך "מצב"</summary>
+        <ol class="small">
+          <li>אפליקציית <b>קיצורים</b> ← <b>+</b> ← תן לו את השם <code>מצב</code>.</li>
+          <li>חפש <b>Save File</b> והוסף.</li>
+          <li>במקום שכתוב <i>Text</i> בחר <b>Shortcut Input</b>.</li>
+          <li>לחץ על החץ הקטן בפעולה:
+            <ul>
+              <li><b>Ask Where to Save</b> ← כבוי</li>
+              <li><b>Destination Path</b> ← <code>blocker-mode.txt</code></li>
+              <li><b>Overwrite If File Exists</b> ← דלוק</li>
+            </ul>
+          </li>
+          <li>לחץ <b>Done</b>.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>שלב 2: אוטומציה שחוסמת</summary>
+        <ol class="small">
+          <li>קיצורים ← <b>Automation</b> ← <b>+</b> ← <b>App</b>.</li>
+          <li><b>Choose</b> ← בחר את האפליקציות שרוצים לחסום ← Done.</li>
+          <li>סמן <b>Is Opened</b> ו-<b>Run Immediately</b> ← Next ← <b>New Blank Automation</b>.</li>
+          <li>הוסף <b>Get File from Folder</b>. תיקייה: <b>Shortcuts</b>. נתיב: <code>blocker-mode.txt</code>. <b>Error If Not Found</b> ← כבוי.</li>
+          <li>הוסף <b>Get Dates from Input</b> (הקלט: <b>File</b>).</li>
+          <li>הוסף <b>Get Time Between Dates</b>: בין <b>Current Date</b> לבין <b>Dates</b>, ב-<b>Minutes</b>.</li>
+          <li>הוסף <b>If</b>: <b>Time Between Dates</b> ← <b>is greater than</b> ← <code>0</code>.</li>
+          <li>בתוך ה-If הוסף <b>URL</b> והדבק:
+            <br><code id="blockUrl"></code>
+            <br><button class="ghost small" id="copyUrl">העתק</button>
+          </li>
+          <li>מתחתיו, עדיין בתוך ה-If, הוסף <b>Open URLs</b>.</li>
+          <li>לחץ <b>Done</b>.</li>
+        </ol>
+      </details>
+      <p class="small"><b>בדיקה:</b> התחל 15 דקות למעלה, ואז נסה לפתוח אפליקציה חסומה.</p>
+      <p class="muted small">חשוב: פתח את האתר הזה תמיד ב-Safari (או מהאייקון במסך הבית), כדי שמסך החסימה יידע כמה זמן נשאר.</p>
+    </section>
+
+    <p class="center"><button class="ghost small" id="replayIntro">הצג שוב את הפתיח</button></p>
+    <p class="muted small footer">הכל נשמר רק בטלפון שלך.</p>
   </div>
-
-  <p class="muted small center" id="todayLine"></p>
-
-  <h2>📲 הגדרה – פעם אחת</h2>
-
-  <div class="card">
-    <details>
-      <summary>שלב 1: קיצור דרך "מצב"</summary>
-      <ol class="small">
-        <li>אפליקציית <b>קיצורים</b> ← <b>+</b> ← תן לו את השם <code>מצב</code>.</li>
-        <li>חפש <b>Save File</b> (שמור קובץ) והוסף.</li>
-        <li>במקום שכתוב <i>Text</i> / <i>קלט</i>, בחר <b>Shortcut Input</b> (קלט קיצור הדרך).</li>
-        <li>לחץ על החץ הקטן בפעולה:
-          <ul>
-            <li><b>Ask Where to Save</b> ← כבוי</li>
-            <li><b>Destination Path</b> ← <code>blocker-mode.txt</code></li>
-            <li><b>Overwrite If File Exists</b> ← דלוק</li>
-          </ul>
-        </li>
-        <li>לחץ <b>Done</b>.</li>
-      </ol>
-    </details>
-  </div>
-
-  <div class="card">
-    <details>
-      <summary>שלב 2: אוטומציה שחוסמת</summary>
-      <ol class="small">
-        <li>קיצורים ← <b>Automation</b> ← <b>+</b> ← <b>App</b>.</li>
-        <li><b>Choose</b> ← בחר את כל האפליקציות שרוצים לחסום ← Done.</li>
-        <li>סמן <b>Is Opened</b> ו-<b>Run Immediately</b> ← Next ← <b>New Blank Automation</b>.</li>
-        <li>חפש <b>Get File</b> והוסף. בחץ הקטן:
-          <ul>
-            <li><b>File Path</b> ← <code>blocker-mode.txt</code></li>
-            <li><b>Error If Not Found</b> ← כבוי</li>
-          </ul>
-        </li>
-        <li>חפש <b>Get Dates from Input</b> והוסף (הקלט שלו: <b>File</b>).</li>
-        <li>חפש <b>If</b> והוסף. תנאי: <b>Dates</b> ← <b>is after</b> ← <b>Current Date</b>.</li>
-        <li>חפש <b>Open URLs</b>, גרור אותו לתוך ה-If (מתחת לשורה של If), והדבק:
-          <br><code id="blockUrl"></code>
-          <br><button class="small ghost" id="copyUrl">העתק</button>
-        </li>
-        <li>לחץ <b>Done</b>.</li>
-      </ol>
-    </details>
-  </div>
-
-  <div class="card">
-    <p class="small"><b>בדיקה:</b> בחר "שעה" למעלה, ואז נסה לפתוח את אחת האפליקציות.</p>
-  </div>
-
-  <p class="muted small footer">הכל נשמר רק בטלפון שלך.</p>
 </main>
 <div class="toast" id="toast"></div>
 
 <script src="common.js"></script>
+<script src="keeper.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

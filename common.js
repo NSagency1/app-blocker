@@ -19,7 +19,7 @@ const APP_NAMES = {
   reddit: ['Reddit', '👽'],
 };
 
-const KEYS = { mode: 'ab.mode', events: 'ab.events' };
+const KEYS = { mode: 'ab.mode', events: 'ab.events', session: 'ab.session', keeper: 'ab.keeper', intro: 'ab.intro' };
 
 function load(key, fallback) {
   try {
@@ -73,10 +73,12 @@ function formatLeft(ms) {
   return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
 }
 
-// אירועים: {t: timestamp, app: id, type: 'attempt'}
-function logEvent(app, type) {
+// אירועים: {t: timestamp, app: id, type: 'attempt' | 'lock', min: דקות נעילה}
+function logEvent(app, type, min) {
   const events = load(KEYS.events, []);
-  events.push({ t: Date.now(), app, type });
+  const e = { t: Date.now(), app, type };
+  if (min) e.min = min;
+  events.push(e);
   const cutoff = Date.now() - 90 * 864e5; // שומרים 90 יום
   save(KEYS.events, events.filter((e) => e.t >= cutoff));
 }
@@ -89,6 +91,13 @@ function startOfToday() {
 
 function countAttempts(since = startOfToday()) {
   return load(KEYS.events, []).filter((e) => e.type === 'attempt' && e.t >= since).length;
+}
+
+// "25 דק׳" / "שעה" / "שעתיים" / "3 שעות"
+function minLabel(min) {
+  if (min < 60) return `${min} דק׳`;
+  const h = min / 60;
+  return h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : `${h} שעות`;
 }
 
 if ('serviceWorker' in navigator) {

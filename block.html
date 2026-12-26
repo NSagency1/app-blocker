@@ -5,22 +5,48 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1116">
+  <meta name="theme-color" content="#0c120e">
   <title>חסום 🔒</title>
   <link rel="stylesheet" href="style.css">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
 </head>
-<body>
-  <div class="block-screen">
-    <div class="lock">🔒</div>
+<body class="block-body">
+
+  <!-- עצירה -->
+  <section id="checkin" class="block-screen">
+    <div class="ring"><span>🔒</span></div>
     <h1 id="title">חסום</h1>
-    <p class="muted">החסימה פעילה. סגור את Safari וחזור למה שעשית.</p>
+    <p class="soft" id="sub">נשימה אחת לפני שממשיכים.</p>
     <p class="countdown-sm" id="leftLine"></p>
-    <p class="muted small" id="todayLine"></p>
-    <a class="btn ghost block mt" href="./">לאפליקציה</a>
-  </div>
+    <button class="big" id="talk">דבר עם השומר</button>
+    <button class="ghost" id="notNow">לא עכשיו</button>
+    <p class="soft small" id="todayLine"></p>
+  </section>
+
+  <!-- שיחה עם השומר -->
+  <section id="chat" class="chat hidden">
+    <header class="chat-top">
+      <button class="x" id="back" aria-label="סגור">✕</button>
+      <div>
+        <b id="chatTitle"></b>
+        <small id="chatSub"></small>
+      </div>
+    </header>
+    <div class="msgs" id="msgs"></div>
+    <div class="quick" id="quick">
+      <button>עוד 10 דקות?</button>
+      <button>רק סרטון אחד</button>
+      <button>משעמם לי</button>
+      <button>לא נרדם</button>
+    </div>
+    <div class="composer">
+      <input id="msg" maxlength="120" enterkeyhint="send" autocomplete="off">
+      <button id="send" aria-label="שלח">↑</button>
+    </div>
+  </section>
 
   <script src="common.js"></script>
+  <script src="keeper.js"></script>
   <script src="block.js"></script>
 </body>
 </html>
