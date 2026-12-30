@@ -244,3 +244,5 @@ body.intro-final .skip { display: none; }
 .add-row { display: flex; gap: 8px; margin-top: 8px; }
 .add-row input { margin: 0; }
 .add { flex: none; padding: 0 18px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-weight: 700; }
+#customMin.on { background: var(--cream); color: var(--ink); border-color: var(--cream); font-weight: 700; }
+.big:disabled { opacity: .4; }

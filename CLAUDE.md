@@ -6,7 +6,7 @@ The owner develops this **from their iPhone only** (Claude Code on the web/mobil
 - Deployed by GitHub Pages "Deploy from a branch" (main, root) on every push to `main`:
   https://nsagency1.github.io/app-blocker/
 - A web page cannot block iOS apps itself. Blocking is a timed lock done with iOS Shortcuts:
-  - The dashboard offers focus (15 / 25 / 50 min, Pomodoro 25-5-25) and long locks (1 / 2 / 3 hours).
+  - The dashboard offers focus (15 / 25 / 50 min, Pomodoro 25-5-25), long locks (1 / 2 / 3 hours) and a custom number of minutes (1-720).
     Starting one opens
     `shortcuts://run-shortcut?name=מצב&input=text&text=<text>`. The text is the ISO 8601
     "blocked until" date with local offset and, when the owner has added apps, a second line with

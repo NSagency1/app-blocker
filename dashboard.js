@@ -31,15 +31,39 @@ function endSession() {
   render();
 }
 
-document.querySelectorAll('.chip').forEach((chip) => {
+const MAX_MIN = 720; // 12 שעות
+const chips = document.querySelectorAll('.chip');
+
+function setPick(min, rounds) {
+  pick = { min, rounds };
+  const ok = min >= 1 && min <= MAX_MIN;
+  $('start').disabled = !ok;
+  $('start').textContent = !ok ? 'בחר זמן' : rounds > 1 ? 'התחל · פומודורו' : `התחל · ${durLabel(min)}`;
+}
+// "40 דק׳" / "שעה" / "שעה ו-30 דק׳"
+function durLabel(min) {
+  if (min < 60 || min % 60 === 0) return minLabel(min);
+  return `${minLabel(min - (min % 60))} ו-${min % 60} דק׳`;
+}
+
+chips.forEach((chip) => {
   chip.onclick = () => {
-    document.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
+    chips.forEach((c) => c.classList.remove('on'));
     chip.classList.add('on');
-    pick = { min: Number(chip.dataset.min), rounds: Number(chip.dataset.rounds) || 1 };
-    $('start').textContent = pick.rounds > 1 ? 'התחל · פומודורו' : `התחל · ${minLabel(pick.min)}`;
+    $('customMin').value = '';
+    $('customMin').classList.remove('on');
+    setPick(Number(chip.dataset.min), Number(chip.dataset.rounds) || 1);
   };
 });
+// זמן משלך: מספר שלם של דקות, 1 עד 720
+$('customMin').oninput = () => {
+  const min = Math.floor(Number($('customMin').value));
+  chips.forEach((c) => c.classList.remove('on'));
+  $('customMin').classList.add('on');
+  setPick(Number.isFinite(min) ? min : 0, 1);
+};
 $('start').onclick = () => {
+  if (!(pick.min >= 1 && pick.min <= MAX_MIN)) return toast('בחר זמן בין דקה ל-12 שעות');
   if (getApps().length && !appsOn().length) return toast('הדלק לפחות אפליקציה אחת');
   startLock(pick.min, pick.rounds, 1);
 };
@@ -68,7 +92,7 @@ function render() {
 
   if (on) {
     const min = s ? s.min : 0;
-    $('runLabel').textContent = !s ? 'נעול' : s.rounds > 1 ? `פומודורו · סבב ${s.round} מתוך ${s.rounds}` : `פוקוס · ${minLabel(min)}`;
+    $('runLabel').textContent = !s ? 'נעול' : s.rounds > 1 ? `פומודורו · סבב ${s.round} מתוך ${s.rounds}` : `פוקוס · ${durLabel(min)}`;
     $('left').textContent = formatLeft(until - now);
     const hhmm = new Date(until).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
     $('untilLine').textContent = `נפתח לבד ב-${hhmm}`;
@@ -87,7 +111,7 @@ function render() {
   }
   if (waiting && !onBreak) {
     const total = s.min * s.rounds;
-    $('doneBig').textContent = total < 60 ? `${total} דקות.` : `${minLabel(total)}.`;
+    $('doneBig').textContent = total < 60 ? `${total} דקות.` : `${durLabel(total)}.`;
   }
 }
 
